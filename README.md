@@ -4,7 +4,7 @@
 
 **Rúbrica helps a company check its supplier invoices before paying them.** You upload a PDF and the app reads it, warns you about anything that looks wrong, asks the right people to sign off and exports it to accounting. If the PDF is a scan, Claude reads it.
 
-[Watch the demo](multimedia/rubrica-demo.mp4) (80 seconds)
+[**Try it online**](https://rubrica-blue.vercel.app), with no account and your own sample company, or [watch the demo](multimedia/rubrica-demo.mp4) (80 seconds).
 
 A vibe coding project, made with Claude.
 
