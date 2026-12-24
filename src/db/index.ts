@@ -7,7 +7,7 @@ import { migrate as migratePostgres } from 'drizzle-orm/node-postgres/migrator';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
 import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
-import { Pool } from 'pg';
+import { Client, Pool } from 'pg';
 import { seed } from '@/demo/seed';
 import * as schema from './schema';
 
@@ -35,19 +35,24 @@ export async function createDb(folder?: string): Promise<Db> {
 
 /** A PostgreSQL server, for a public deployment. */
 export async function connectDb(url: string): Promise<Db> {
-  const pool = new Pool({ connectionString: url, max: 5 });
-  // Several servers can start at once. The lock lets only one create the tables and the data.
-  const client = await pool.connect();
+  // The lock needs a direct connection. Neon shares the normal ones between visitors.
+  await prepareServer(process.env.DATABASE_URL_UNPOOLED || url);
+  return drizzlePostgres(new Pool({ connectionString: url, max: 5 }), options);
+}
+
+/** Several servers can start at once. The lock lets only one create the tables and the data. */
+async function prepareServer(url: string) {
+  const client = new Client({ connectionString: url });
+  await client.connect();
   try {
     await client.query('select pg_advisory_lock(1)');
     const db = drizzlePostgres(client, options);
     await migratePostgres(db, migrations);
     if (!PUBLIC_DEMO) await seed(db);
   } finally {
-    await client.query('select pg_advisory_unlock(1)');
-    client.release();
+    // Closing the connection also opens the lock.
+    await client.end();
   }
-  return drizzlePostgres(pool, options);
 }
 
 // Next reloads modules in development. The global keeps a single connection.
