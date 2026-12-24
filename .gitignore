@@ -1,0 +1,22 @@
+# Dependencies and generated files
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.eslintcache
+
+# The local database
+.data
+
+# Keys
+.env*
+!.env.example
+
+# Written by Next.js for AI tools
+AGENTS.md
+CLAUDE.md
+
+# Only on this computer
+.datos
+_to_delete
+.DS_Store

@@ -1,0 +1,46 @@
+/* Diagram of the approval rules */
+
+.diagram {
+  position: relative;
+  width: 860px;
+  height: 600px;
+  margin: 0 auto;
+}
+.diagram svg.wires {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  fill: none;
+  stroke: #bcbec3;
+  stroke-width: 1.5;
+}
+.diagram .active {
+  stroke: var(--purple);
+  stroke-width: 2;
+}
+.node {
+  position: absolute;
+  width: 200px;
+  min-height: 78px;
+}
+.node.active,
+.node.active[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--purple),
+    0 4px 14px rgba(23, 24, 26, 0.1);
+}
+.node[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 1.5px var(--purple),
+    0 4px 14px rgba(23, 24, 26, 0.1);
+}
+.wirelabel {
+  position: absolute;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #e6e7e9;
+  color: #505257;
+  font-size: 12px;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}

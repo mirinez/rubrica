@@ -1,0 +1,56 @@
+/* Transitions and animations */
+
+.button,
+.card,
+.fieldbox {
+  transition:
+    background 0.12s,
+    box-shadow 0.15s,
+    transform 0.1s;
+}
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+dialog[open] {
+  animation: enter 0.18s var(--ease);
+}
+.toast {
+  animation: rise 0.2s var(--ease);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+@keyframes arriving {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px);
+    background: #e3cdf9;
+  }
+  35% {
+    opacity: 1;
+    transform: none;
+    background: #e3cdf9;
+  }
+}
+@keyframes pulse {
+  from {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

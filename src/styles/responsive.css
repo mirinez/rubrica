@@ -1,0 +1,73 @@
+/* Smaller screens */
+
+@media (max-width: 1080px) {
+  .columns {
+    flex-direction: column;
+  }
+  .columns > * {
+    width: 100% !important;
+  }
+}
+@media (max-width: 760px) {
+  .app {
+    flex-direction: column;
+  }
+  .menu {
+    position: static;
+    width: 100%;
+    height: auto;
+    gap: 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .menu nav {
+    flex-direction: row;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .menu nav div {
+    display: flex;
+    flex: none;
+    margin: 0 !important;
+  }
+  .menu nav small {
+    display: none;
+  }
+  .menu nav a {
+    min-height: 44px;
+  }
+  .menu nav a[aria-current]::before {
+    left: 0;
+    right: 0;
+    top: auto;
+    width: auto;
+    height: 3px;
+  }
+  .company .list {
+    bottom: auto;
+    top: calc(100% + 6px);
+  }
+  .search {
+    flex: 1 1 100%;
+  }
+  .search input {
+    width: 100%;
+    font-size: 16px;
+  }
+  .map {
+    width: 100%;
+    height: auto !important;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .map .wires,
+  .map .wirelabel {
+    display: none;
+  }
+  .box {
+    position: static;
+    width: 100% !important;
+    height: auto !important;
+  }
+}

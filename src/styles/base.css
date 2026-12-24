@@ -1,0 +1,128 @@
+/* Colours, type and small helpers */
+
+:root {
+  --ink: #17181a;
+  --muted: #63656a;
+  --line: #e4e5e7;
+  --canvas: #f1f1f2;
+  --soft: #f5f5f6;
+  /* Brand: only the menu, the logo and the main button. */
+  --green: #cdee6a;
+  --green-dark: #7fa61a;
+  --green-light: #f1f8de;
+  /* Tables, cards and alerts. */
+  --purple: #5e2b90;
+  --purple-light: #f7f0fd;
+  --pink: #b4154f;
+  --pink-mid: #db2460;
+  --pink-light: #fdecf2;
+  --magenta: #8f2486;
+  --magenta-mid: #a8329e;
+  --magenta-light: #fcf0fb;
+  --teal: #0b7462;
+  --teal-mid: #0f9a80;
+  --teal-light: #e8f7f3;
+  --shadow: 0 1px 2px rgba(23, 24, 26, 0.1), 0 0 0 1px rgba(23, 24, 26, 0.05);
+  --shadow-g: 0 4px 14px rgba(23, 24, 26, 0.07), 0 0 0 1px rgba(23, 24, 26, 0.05);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font:
+    14px/1.4 'DM Sans Variable',
+    system-ui,
+    sans-serif;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+h1 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+b {
+  font-weight: 600;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.grow {
+  flex: 1 1 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row.wrap {
+  flex-wrap: wrap;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stack.tight {
+  gap: 5px;
+}
+.stack.loose {
+  gap: 16px;
+}
+.stack:empty {
+  display: none;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.ink {
+  color: var(--ink);
+}
+.purple {
+  color: var(--purple);
+}
+.pink {
+  color: var(--pink);
+}
