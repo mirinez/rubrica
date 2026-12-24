@@ -9,7 +9,13 @@ import { readSession } from '@/services/session';
 export const COOKIE = 'session';
 
 /** Sign-in without a password, to try the app. Closed in production unless you ask for it. */
-export const DEMO = process.env.NODE_ENV !== 'production' || process.env.APP_DEMO === '1';
+export const DEMO =
+  process.env.NODE_ENV !== 'production' ||
+  process.env.APP_DEMO === '1' ||
+  process.env.PUBLIC_DEMO === '1';
+
+/** On the internet, where every visitor shares the same data. */
+export const PUBLIC_DEMO = process.env.PUBLIC_DEMO === '1';
 
 // `cache` runs these once per request, even if the layout and the page both need them.
 

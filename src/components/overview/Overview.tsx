@@ -76,11 +76,12 @@ type Props = {
   me: Me;
   limits: { auto: number; single: number };
   demo: boolean;
+  publicDemo: boolean;
   /** The invoice someone has just approved, to select it and animate it. */
   justMoved: number | null;
 };
 
-export function Overview({ invoices, me, limits, demo, justMoved }: Props) {
+export function Overview({ invoices, me, limits, demo, publicDemo, justMoved }: Props) {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>('All');
   const [search, setSearch] = useState('');
@@ -159,6 +160,7 @@ export function Overview({ invoices, me, limits, demo, justMoved }: Props) {
         {me.role === 'accounts' && (
           <Upload
             demo={demo}
+            publicDemo={publicDemo}
             onUploaded={(id) => {
               selectInvoice(id);
               setToast('Invoice uploaded. Reading the PDF.');

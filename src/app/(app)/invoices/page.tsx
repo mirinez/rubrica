@@ -1,5 +1,5 @@
 import { after } from 'next/server';
-import { DEMO, myInvoices, requireSession } from '@/app/context';
+import { DEMO, myInvoices, PUBLIC_DEMO, requireSession } from '@/app/context';
 import { Overview } from '@/components/overview/Overview';
 import { getPolicy } from '@/services/policy';
 import { processQueue } from '@/services/queue';
@@ -25,6 +25,7 @@ export default async function OverviewPage({ searchParams }: Props) {
       me={{ name: ctx.name.split(' ')[0]!, role: ctx.role }}
       limits={{ auto: policy.autoLimit, single: policy.singleLimit }}
       demo={DEMO}
+      publicDemo={PUBLIC_DEMO}
       justMoved={Number(moved) || null}
     />
   );

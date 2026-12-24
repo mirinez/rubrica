@@ -6,7 +6,7 @@ import { ErrorText } from '@/components/ui/ErrorText';
 import { Icon } from '@/components/ui/Icon';
 import { SAMPLES } from '@/demo/samples';
 
-type Props = { demo: boolean; onUploaded: (id: number) => void };
+type Props = { demo: boolean; publicDemo: boolean; onUploaded: (id: number) => void };
 
 async function uploadFile(file: File): Promise<{ id?: number; error?: string }> {
   const form = new FormData();
@@ -19,7 +19,7 @@ async function uploadFile(file: File): Promise<{ id?: number; error?: string }> 
   }
 }
 
-export function Upload({ demo, onUploaded }: Props) {
+export function Upload({ demo, publicDemo, onUploaded }: Props) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState<string>();
@@ -123,6 +123,12 @@ export function Upload({ demo, onUploaded }: Props) {
             </span>
           </label>
           <ErrorText>{error}</ErrorText>
+          {publicDemo && (
+            <p className="muted small">
+              Every visitor can see what you upload here, so use the samples and not a real invoice.
+              The data is deleted every day.
+            </p>
+          )}
           {demo && (
             <div className="stack">
               <h3>Or try a sample</h3>

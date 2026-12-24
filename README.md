@@ -56,6 +56,18 @@ Open http://localhost:3000 and choose who to sign in as. The first start takes a
 | `npm run db:reset` | Deletes the data and starts again. Stop the app first |
 | `npm run db:migration` | Creates a migration after changing `src/db/schema.ts` |
 
+### Putting it online
+
+On your computer the database lives inside the project. Online, the app connects to a PostgreSQL server instead. The code is the same: only `src/db/index.ts` knows the difference.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmirinez%2Frubrica)
+
+1. Import the repository in Vercel.
+2. Add a PostgreSQL database, for example Neon, from the **Storage** tab. It fills in `DATABASE_URL`.
+3. Add the setting `PUBLIC_DEMO` with the value `1` and deploy again.
+
+`PUBLIC_DEMO` opens the sign-in for visitors, tells them not to upload real invoices and starts the data again every day.
+
 ### Turning on AI reading
 
 The app works without AI. Scans then have to be filled in by hand.
@@ -220,15 +232,14 @@ npm test
 
 ## What this version does not do
 
-- **Sign-in is only for trying the app.** You choose a person, with no password. In production it stays closed unless you set `APP_DEMO=1`. Add real sign-in before using real data.
+- **Sign-in is only for trying the app.** You choose a person, with no password. In production it stays closed unless you set `PUBLIC_DEMO=1`, or `APP_DEMO=1` on your own computer. Add real sign-in before using real data.
 - **AI reading sends the PDF to Anthropic.** With real invoices, tell people and check your data agreements first. Without a key, nothing leaves your server.
 - **The rules reader only looks at the first page**, knows common labels in English and Spanish, and does not split several VAT rates.
-- **PGlite allows a single process.** To run several, connect `src/db/index.ts` to a regular PostgreSQL. The tables and migrations already work with it.
+- **PGlite allows a single process.** To run several, set `DATABASE_URL` to a regular PostgreSQL.
 - **Returning an invoice saves the reason**, but does not email the supplier.
 
 ## Next steps
 
 1. Real sign-in, for example with Auth.js.
-2. A hosted PostgreSQL and a public version.
-3. Emails to whoever has to sign off.
-4. A set of real invoices, to measure how often each reader gets every field right.
+2. Emails to whoever has to sign off.
+3. A set of real invoices, to measure how often each reader gets every field right.
