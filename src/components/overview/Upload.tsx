@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { ErrorText } from '@/components/ui/ErrorText';
 import { Icon } from '@/components/ui/Icon';
-import { SAMPLES } from '@/demo/samples';
+import { SAMPLES, VISIT } from '@/demo/samples';
 
 type Props = { demo: boolean; publicDemo: boolean; onUploaded: (id: number) => void };
 
@@ -119,14 +119,14 @@ export function Upload({ demo, publicDemo, onUploaded }: Props) {
                 </>
               )}
               <br />
-              <span className="muted small">Up to 5 MB each</span>
+              <span className="muted small">Up to {publicDemo ? VISIT.megabytes : 5} MB each</span>
             </span>
           </label>
           <ErrorText>{error}</ErrorText>
           {publicDemo && (
             <p className="muted small">
-              Every visitor can see what you upload here, so use the samples and not a real invoice.
-              The data is deleted every day.
+              You can upload {VISIT.uploads} PDFs in this demo. Only you can see them, and they are
+              deleted after {VISIT.hours} hours. Please do not use a real invoice.
             </p>
           )}
           {demo && (

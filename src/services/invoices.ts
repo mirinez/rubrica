@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, getTableColumns, isNotNull } from 'drizzle-orm';
 import type { Db } from '@/db';
 import { events, invoices, jobs, signoffs, suppliers, users } from '@/db/schema';
+import { countUpload } from '@/demo/visits';
 import { checkInvoice } from '@/domain/alerts';
 import { stageOf, whyNotSign } from '@/domain/approval';
 import { reject } from './errors';
@@ -21,6 +22,7 @@ export async function uploadInvoice(db: Db, ctx: Ctx, fileName: string, pdf: Uin
     reject('The file is not a PDF.');
 
   return db.transaction(async (tx) => {
+    await countUpload(tx, ctx.companyId, pdf.length);
     const [added] = await tx
       .insert(invoices)
       .values({

@@ -1,6 +1,7 @@
 import { after } from 'next/server';
-import { DEMO, myInvoices, PUBLIC_DEMO, requireSession } from '@/app/context';
+import { DEMO, myInvoices, requireSession } from '@/app/context';
 import { Overview } from '@/components/overview/Overview';
+import { PUBLIC_DEMO } from '@/db';
 import { getPolicy } from '@/services/policy';
 import { processQueue } from '@/services/queue';
 

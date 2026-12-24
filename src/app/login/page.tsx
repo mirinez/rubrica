@@ -1,10 +1,12 @@
-import { asc, eq } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
-import { demoSignIn } from '@/app/actions';
+import { demoSignIn, startDemo } from '@/app/actions';
 import { DEMO, getContext } from '@/app/context';
 import { Avatar } from '@/components/ui/Avatar';
+import { StartButton } from '@/components/ui/StartButton';
 import { Brand } from '@/components/ui/Brand';
-import { members, users } from '@/db/schema';
+import { PUBLIC_DEMO } from '@/db';
+import { VISIT } from '@/demo/samples';
+import { peopleOf } from '@/demo/visits';
 import type { Role } from '@/domain/approval';
 
 const WHAT_THEY_DO: Record<Role, string> = {
@@ -14,22 +16,31 @@ const WHAT_THEY_DO: Record<Role, string> = {
 };
 
 export default async function LoginPage() {
-  const { db, ctx } = await getContext();
+  const { db, ctx, visitId } = await getContext();
   if (ctx) redirect('/invoices');
-  const people = DEMO
-    ? await db
-        .selectDistinctOn([users.id], { id: users.id, name: users.name, role: members.role })
-        .from(users)
-        .innerJoin(members, eq(members.userId, users.id))
-        .orderBy(asc(users.id))
-    : [];
+  const isNew = PUBLIC_DEMO && !visitId;
+  const people = DEMO && !isNew ? await peopleOf(db, visitId) : [];
   return (
     <div className="entry">
       <main>
         <div className="brand" style={{ padding: 0 }}>
           <Brand />
         </div>
-        {DEMO ? (
+        {isNew ? (
+          <>
+            <h1>Try Rúbrica as if it were yours</h1>
+            <p>
+              You get your own company with sample invoices. Review them, sign them off, change the
+              rules and upload up to {VISIT.uploads} PDFs. Nobody else sees what you do.
+            </p>
+            <form action={startDemo}>
+              <StartButton>Open the app</StartButton>
+            </form>
+            <p className="muted small">
+              No account needed. Your copy is deleted after {VISIT.hours} hours.
+            </p>
+          </>
+        ) : DEMO ? (
           <>
             <h1>Who is signing in?</h1>
             <form action={demoSignIn} className="stack">
@@ -45,6 +56,11 @@ export default async function LoginPage() {
               ))}
             </form>
             <p className="muted small">Made-up people and companies, for trying the app.</p>
+            {PUBLIC_DEMO && (
+              <form action={startDemo}>
+                <StartButton plain>Start again with new data</StartButton>
+              </form>
+            )}
           </>
         ) : (
           <p>Demo sign-in is closed in this environment.</p>

@@ -66,7 +66,7 @@ On your computer the database lives inside the project. Online, the app connects
 2. Add a PostgreSQL database, for example Neon, from the **Storage** tab. It fills in `DATABASE_URL`.
 3. Add the setting `PUBLIC_DEMO` with the value `1` and deploy again.
 
-`PUBLIC_DEMO` opens the sign-in for visitors, tells them not to upload real invoices and starts the data again every day.
+`PUBLIC_DEMO` lets anyone use the app without an account. Every visitor gets their own companies with sample invoices, and nobody else can see them. A copy lasts 24 hours and accepts 10 PDFs of up to 1 MB. The app keeps 50 copies at most and deletes the oldest first. If AI reading is on, all the visitors share one daily limit. The numbers are in `src/demo/samples.ts` and `src/demo/visits.ts`.
 
 ### Turning on AI reading
 
@@ -80,7 +80,7 @@ The app works without AI. Scans then have to be filled in by hand.
 | Setting | Default | What it is |
 |---|---|---|
 | `AI_MODEL` | `claude-sonnet-5-6` | Any Claude model that reads PDFs |
-| `AI_DAILY_LIMIT` | `50` | Calls per company in 24 hours |
+| `AI_DAILY_LIMIT` | `50` | Calls per company in 24 hours. In the public demo, calls for all the visitors together |
 
 Git ignores `.env.local`, so the key stays on your computer.
 

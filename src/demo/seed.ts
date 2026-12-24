@@ -62,36 +62,52 @@ async function prepare(sample: SampleInvoice): Promise<Prepared> {
   return { sample, pdf, reading: await readWithRules(pdf, customer.taxId) };
 }
 
+// Creating and reading the PDFs is the slow part, and they only change with the date.
+let ready: { day: string; invoices: Promise<Prepared[]> } | undefined;
+
+function prepareAll() {
+  const day = today();
+  if (ready?.day !== day) ready = { day, invoices: Promise.all(INVOICES.map(prepare)) };
+  return ready.invoices;
+}
+
 /** Fills an empty database with sample data. */
 export async function seed(db: Db) {
   const [existing] = await db.select({ id: t.companies.id }).from(t.companies).limit(1);
-  if (existing) return;
+  if (!existing) await addSampleData(db);
+}
 
-  // Outside the transaction, because creating and reading PDFs is the slow part.
-  const prepared: Prepared[] = [];
-  for (const sample of INVOICES) prepared.push(await prepare(sample));
-
-  await db.transaction(async (tx) => {
-    const { companyIds, userIds } = await addCompanies(tx);
+/** Adds the sample companies, and returns the person to start with. */
+export async function addSampleData(db: Db, visitHash?: string): Promise<number> {
+  const prepared = await prepareAll();
+  return db.transaction(async (tx) => {
+    const visitId = visitHash ? await addVisit(tx, visitHash) : null;
+    const { companyIds, userIds } = await addCompanies(tx, visitId);
     for (const [index, invoice] of prepared.entries()) {
       const hoursAgo = (prepared.length - index) * 5;
       const createdAt = new Date(Date.now() - hoursAgo * 3_600_000);
       await addInvoice(tx, invoice, companyIds[invoice.sample.company]!, userIds, createdAt);
     }
+    return userIds.accounts;
   });
 }
 
-async function addCompanies(tx: Tx) {
+async function addVisit(tx: Tx, hash: string) {
+  const [visit] = await tx.insert(t.visits).values({ hash }).returning({ id: t.visits.id });
+  return visit!.id;
+}
+
+async function addCompanies(tx: Tx, visitId: number | null) {
   const companies = await tx
     .insert(t.companies)
-    .values([...COMPANIES])
+    .values(COMPANIES.map((company) => ({ ...company, visitId })))
     .returning();
   const [miriam, lara, alina] = await tx
     .insert(t.users)
     .values([
-      { name: 'Míriam D. Martínez', email: 'miriam@sample.test' },
-      { name: 'Lara Oliver', email: 'lara@sample.test' },
-      { name: 'Alina Ferrer', email: 'alina@sample.test' },
+      { visitId, name: 'Míriam D. Martínez', email: 'miriam@sample.test' },
+      { visitId, name: 'Lara Oliver', email: 'lara@sample.test' },
+      { visitId, name: 'Alina Ferrer', email: 'alina@sample.test' },
     ])
     .returning();
   const userIds: Record<Role, number> = {

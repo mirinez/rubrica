@@ -10,3 +10,6 @@ export const SAMPLES = {
 } as const;
 
 export type Sample = keyof typeof SAMPLES;
+
+/** What each visitor of the public demo can do with their copy. */
+export const VISIT = { hours: 24, uploads: 10, megabytes: 1 };

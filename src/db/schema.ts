@@ -10,6 +10,7 @@ import {
   serial,
   text,
   timestamp,
+  unique,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import type { Checks } from '@/domain/alerts';
@@ -29,17 +30,32 @@ export const status = pgEnum('status', [
 export const signoffStatus = pgEnum('signoff_status', ['pending', 'approved', 'rejected']);
 export const jobStatus = pgEnum('job_status', ['pending', 'running', 'done', 'failed']);
 
+/** The public demo gives every visitor their own copy. */
+export const visits = pgTable('visits', {
+  id: serial().primaryKey(),
+  hash: text().notNull().unique(),
+  uploads: integer().notNull().default(0),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
 export const companies = pgTable('companies', {
   id: serial().primaryKey(),
+  /** Only in the public demo. */
+  visitId: integer().references(() => visits.id),
   name: text().notNull(),
   taxId: text().notNull(),
 });
 
-export const users = pgTable('users', {
-  id: serial().primaryKey(),
-  name: text().notNull(),
-  email: text().notNull().unique(),
-});
+export const users = pgTable(
+  'users',
+  {
+    id: serial().primaryKey(),
+    visitId: integer().references(() => visits.id),
+    name: text().notNull(),
+    email: text().notNull(),
+  },
+  (t) => [unique('user_email').on(t.visitId, t.email).nullsNotDistinct()],
+);
 
 /** A person can belong to several companies, with a different role in each. */
 export const members = pgTable(
@@ -47,7 +63,7 @@ export const members = pgTable(
   {
     companyId: integer()
       .notNull()
-      .references(() => companies.id),
+      .references(() => companies.id, { onDelete: 'cascade' }),
     userId: integer()
       .notNull()
       .references(() => users.id),
@@ -64,7 +80,7 @@ export const sessions = pgTable('sessions', {
     .references(() => users.id),
   companyId: integer()
     .notNull()
-    .references(() => companies.id),
+    .references(() => companies.id, { onDelete: 'cascade' }),
   expiresAt: timestamp({ withTimezone: true }).notNull(),
 });
 
@@ -74,7 +90,7 @@ export const suppliers = pgTable(
     id: serial().primaryKey(),
     companyId: integer()
       .notNull()
-      .references(() => companies.id),
+      .references(() => companies.id, { onDelete: 'cascade' }),
     name: text().notNull(),
     taxId: text().notNull(),
     iban: text().notNull(),
@@ -89,7 +105,7 @@ export const invoices = pgTable(
     id: serial().primaryKey(),
     companyId: integer()
       .notNull()
-      .references(() => companies.id),
+      .references(() => companies.id, { onDelete: 'cascade' }),
     status: status().notNull().default('received'),
     fileName: text().notNull(),
     pdf: bytes().notNull(),
@@ -123,7 +139,7 @@ export const signoffs = pgTable(
     id: serial().primaryKey(),
     invoiceId: integer()
       .notNull()
-      .references(() => invoices.id),
+      .references(() => invoices.id, { onDelete: 'cascade' }),
     order: integer().notNull(),
     role: role().notNull(),
     status: signoffStatus().notNull().default('pending'),
@@ -135,7 +151,7 @@ export const signoffs = pgTable(
 export const policies = pgTable('policies', {
   companyId: integer()
     .primaryKey()
-    .references(() => companies.id),
+    .references(() => companies.id, { onDelete: 'cascade' }),
   autoLimit: integer().notNull(),
   singleLimit: integer().notNull(),
   checks: jsonb().$type<Checks>().notNull(),
@@ -148,8 +164,8 @@ export const events = pgTable(
     id: serial().primaryKey(),
     companyId: integer()
       .notNull()
-      .references(() => companies.id),
-    invoiceId: integer().references(() => invoices.id),
+      .references(() => companies.id, { onDelete: 'cascade' }),
+    invoiceId: integer().references(() => invoices.id, { onDelete: 'cascade' }),
     userId: integer().references(() => users.id),
     text: text().notNull(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
@@ -162,24 +178,20 @@ export const jobs = pgTable('jobs', {
   id: serial().primaryKey(),
   invoiceId: integer()
     .notNull()
-    .references(() => invoices.id),
+    .references(() => invoices.id, { onDelete: 'cascade' }),
   status: jobStatus().notNull().default('pending'),
   attempts: integer().notNull().default(0),
   error: text(),
   touchedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
-/** One row per call to the AI, for the daily limit. */
+/** One row per call to the AI, for the daily limit. It stays when a demo copy is deleted. */
 export const aiCalls = pgTable(
   'ai_calls',
   {
     id: serial().primaryKey(),
-    companyId: integer()
-      .notNull()
-      .references(() => companies.id),
-    invoiceId: integer()
-      .notNull()
-      .references(() => invoices.id),
+    companyId: integer().references(() => companies.id, { onDelete: 'set null' }),
+    invoiceId: integer().references(() => invoices.id, { onDelete: 'set null' }),
     error: text(),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },

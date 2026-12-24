@@ -1,5 +1,5 @@
 import { and, count, eq, gte, sql } from 'drizzle-orm';
-import type { Db } from '@/db';
+import { PUBLIC_DEMO, type Db } from '@/db';
 import { aiCalls } from '@/db/schema';
 import {
   EMPTY_INVOICE,
@@ -42,7 +42,7 @@ export async function readInvoice(
   });
   if (!ai) return withoutAi('AI reading is off');
   if (scannedPages > MAX_AI_PAGES) return withoutAi(`it has more than ${MAX_AI_PAGES} pages`);
-  if ((await aiCallsToday(db, invoice.companyId)) >= aiDailyLimit())
+  if ((await aiCallsToday(db, PUBLIC_DEMO ? undefined : invoice.companyId)) >= aiDailyLimit())
     return withoutAi('the daily AI limit has been reached');
 
   // Written down before calling, so a call that fails also counts towards the limit.
@@ -77,13 +77,14 @@ function fillGaps(data: InvoiceData, answer: InvoiceData) {
   return { data: { ...data, ...added }, aiFields };
 }
 
-export async function aiCallsToday(db: Db, companyId: number) {
+/** Without a company it counts everyone, so the visitors of the public demo share one limit. */
+export async function aiCallsToday(db: Db, companyId?: number) {
   const [row] = await db
     .select({ calls: count() })
     .from(aiCalls)
     .where(
       and(
-        eq(aiCalls.companyId, companyId),
+        companyId ? eq(aiCalls.companyId, companyId) : undefined,
         gte(aiCalls.createdAt, sql`now() - interval '24 hours'`),
       ),
     );

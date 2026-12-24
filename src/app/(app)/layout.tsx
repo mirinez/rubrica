@@ -7,16 +7,16 @@ import { Nav } from '@/components/layout/Nav';
 import { Avatar } from '@/components/ui/Avatar';
 import { Brand } from '@/components/ui/Brand';
 import { Icon } from '@/components/ui/Icon';
-import { users } from '@/db/schema';
+import { peopleOf } from '@/demo/visits';
 import { ROLE_NAME } from '@/domain/approval';
 import { myCompanies } from '@/services/session';
 
 /** The menu and the top bar around every page. Without a session, it goes to the login page. */
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const { db, ctx } = await requireSession();
+  const { db, ctx, visitId } = await requireSession();
   const [companies, people, invoices] = await Promise.all([
     myCompanies(db, ctx.userId),
-    DEMO ? db.select().from(users).orderBy(users.id) : [],
+    DEMO ? peopleOf(db, visitId) : [],
     myInvoices(),
   ]);
   return (

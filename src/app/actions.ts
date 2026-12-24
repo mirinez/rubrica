@@ -9,7 +9,10 @@ import * as approval from '@/services/approval';
 import { UserError } from '@/services/errors';
 import * as policies from '@/services/policy';
 import { closeSession, openSession, SESSION_DAYS, switchCompany } from '@/services/session';
-import { COOKIE, DEMO, getContext, requireSession } from './context';
+import { PUBLIC_DEMO, type Db } from '@/db';
+import { VISIT } from '@/demo/samples';
+import { endVisit, peopleOf, startVisit } from '@/demo/visits';
+import { COOKIE, DEMO, getContext, requireSession, VISIT_COOKIE } from './context';
 
 // Server actions are public endpoints: everything is validated, even from our own forms.
 const MAX_CENTS = 1_000_000_000;
@@ -51,20 +54,43 @@ async function run(change: () => Promise<unknown>): Promise<ActionResult> {
   return {};
 }
 
-export async function demoSignIn(form: FormData) {
-  if (!DEMO) redirect('/login');
-  const { db, token: oldToken } = await getContext();
-  const token = await openSession(db, id.parse(Number(form.get('user'))));
-  if (!token) redirect('/login');
-  if (oldToken) await closeSession(db, oldToken);
-  (await cookies()).set(COOKIE, token, {
+const cookieFor = (seconds: number) =>
+  ({
     httpOnly: true,
     sameSite: 'lax',
     // The demo also runs in production mode on http://localhost.
     secure: process.env.NODE_ENV === 'production' && process.env.APP_DEMO !== '1',
     path: '/',
-    maxAge: SESSION_DAYS * 86_400,
-  });
+    maxAge: seconds,
+  }) as const;
+
+async function signInAs(db: Db, userId: number) {
+  const token = await openSession(db, userId);
+  if (!token) redirect('/login');
+  (await cookies()).set(COOKIE, token, cookieFor(SESSION_DAYS * 86_400));
+}
+
+/** Gives a visitor a new copy of the app. If they had one, it is deleted. */
+export async function startDemo() {
+  if (!PUBLIC_DEMO) redirect('/login');
+  const { db, visitId } = await getContext();
+  if (visitId) await endVisit(db, visitId);
+  const visit = await startVisit(db);
+  (await cookies()).set(VISIT_COOKIE, visit.token, cookieFor(VISIT.hours * 3600));
+  await signInAs(db, visit.userId);
+  revalidatePath('/', 'layout');
+  redirect('/invoices');
+}
+
+export async function demoSignIn(form: FormData) {
+  if (!DEMO) redirect('/login');
+  const { db, token: oldToken, visitId } = await getContext();
+  if (PUBLIC_DEMO && !visitId) redirect('/login');
+  const userId = id.parse(Number(form.get('user')));
+  // Nobody can sign in to the copy of another visitor.
+  if (!(await peopleOf(db, visitId)).some((person) => person.id === userId)) redirect('/login');
+  if (oldToken) await closeSession(db, oldToken);
+  await signInAs(db, userId);
   revalidatePath('/', 'layout');
   redirect('/invoices');
 }

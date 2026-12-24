@@ -46,11 +46,13 @@ async function runJob(db: Db, job: Job, ai: AiReader | null) {
     .from(invoices)
     .innerJoin(companies, eq(companies.id, invoices.companyId))
     .where(eq(invoices.id, job.invoiceId));
-  const event = { companyId: invoice!.companyId, invoiceId: job.invoiceId };
+  // The visitor started again, and the invoice went with the old copy.
+  if (!invoice) return;
+  const event = { companyId: invoice.companyId, invoiceId: job.invoiceId };
   const stillWaiting = and(eq(invoices.id, job.invoiceId), eq(invoices.status, 'received'));
 
   try {
-    const { data, boxes, aiFields, note } = await readInvoice(db, invoice!, ai);
+    const { data, boxes, aiFields, note } = await readInvoice(db, invoice, ai);
     const text = aiFields.length ? 'Data read with AI' : note ? UNREADABLE : 'Data read from PDF';
     await db.transaction(async (tx) => {
       const saved = await tx
